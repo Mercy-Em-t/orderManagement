@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  
+  --color-bg: #0b0e16;
+  --color-surface: #141825;
+  --color-card: #1c2137;
+  --color-accent: #6c63ff;
+  --color-accent-2: #48cfad;
+  --color-muted: #6b7094;
+  --color-border: #252b47;
+  --color-danger: #ff6b6b;
+  --color-warn: #ffd86e;
+  --color-success: #48cfad;
+
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-gray-100 font-sans antialiased;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-surface/80 backdrop-blur-xl border border-border;
+  }
+  
+  .glass-card {
+    @apply bg-card/40 backdrop-blur-lg border border-border rounded-lg p-6 shadow-xl transition-all duration-300 hover:border-accent/40;
+  }
+
+  .text-gradient {
+    @apply bg-linear-to-br from-white to-accent-2 bg-clip-text text-transparent font-bold;
+  }
+  
+  .btn-primary {
+    @apply bg-accent hover:bg-accent/90 text-white font-semibold py-2 px-6 rounded-lg transition-all active:scale-95 shadow-lg shadow-accent/20;
+  }
+
+  .badge {
+    @apply px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider;
+  }
+}

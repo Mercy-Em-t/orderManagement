@@ -1,0 +1,107 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Shop {
+  id        String    @id @default(uuid())
+  name      String
+  category  String
+  contact   String?
+  products  Product[]
+  orders    Order[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id        String   @id @default(uuid())
+  name      String
+  price     Float
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String   @unique
+  orders    Order[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id                 String      @id @default(uuid())
+  orderId            String      @unique // e.g., ORD-123456
+  shopId             String
+  shop               Shop        @relation(fields: [shopId], references: [id])
+  customerId         String
+  customer           Customer    @relation(fields: [customerId], references: [id])
+  items              Json        // Array of {productId, name, price, qty, subtotal}
+  status             String      @default("pending") // pending, accepted, preparing, ready, completed, rejected, cancelled
+  paymentStatus      String      @default("unpaid")  // unpaid, paid, failed, refunded
+  fulfillmentStatus  String      @default("NOT STARTED") // NOT STARTED, IN PROGRESS, DONE
+  total              Float
+  deliveryType       String      @default("pickup")  // pickup, delivery
+  location           String?
+  notes              String?
+  verificationStatus String      @default("UNVERIFIED") // MATCH, MISMATCH, PARTIAL, UNVERIFIED
+  verificationResult Json?       // Result details from engine
+  logs               StatusLog[]
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([orderId])
+  @@index([shopId])
+  @@index([customerId])
+}
+
+model StatusLog {
+  id        String   @id @default(uuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status    String
+  actor     String   // system, admin, shop, webhook
+  notes     String?
+  timestamp DateTime @default(now())
+
+  @@index([orderId])
+}
+
+model WebhookEntry {
+  id                 String   @id @default(uuid())
+  source             String   @default("webhook")
+  primaryOrderId     String?
+  customerName       String
+  phone              String
+  shopId             String
+  items              Json
+  deliveryType       String
+  location           String?
+  notes              String?
+  verificationResult Json?
+  receivedAt         DateTime @default(now())
+}
+
+model ApiKey {
+  id        String   @id @default(uuid())
+  key       String   @unique // Hashed key
+  name      String   // Identifier for the system/user
+  role      String   @default("external") // admin, shop, external
+  expiresAt DateTime?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([key])
+}
