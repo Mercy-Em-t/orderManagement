@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Track Order | Multi-Shop Ordering System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg:#0f1117;--surface:#1a1d27;--card:#22263a;--accent:#6c63ff;--accent2:#48cfad;--text:#e8eaf6;--muted:#7b7fa3;--border:#2e3250;--danger:#ff6b6b;--success:#48cfad;--warn:#ffd86e;--radius:14px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  header { background:linear-gradient(135deg,#1a1d27,#12152a); border-bottom:1px solid var(--border); padding:20px 40px; display:flex; align-items:center; justify-content:space-between; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand-icon { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .brand-name { font-size:18px; font-weight:700; }
+  .brand-sub { font-size:12px; color:var(--muted); }
+  nav a { color:var(--muted); text-decoration:none; margin-left:20px; font-size:14px; transition:color .2s; }
+  nav a:hover, nav a.active { color:var(--accent); }
+  .container { max-width:720px; margin:0 auto; padding:40px 20px; }
+  .search-box { display:flex; gap:12px; margin-bottom:30px; }
+  input { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px 18px; color:var(--text); font-family:'Outfit',sans-serif; font-size:15px; }
+  input:focus { outline:none; border-color:var(--accent); }
+  .btn { padding:13px 24px; border:none; border-radius:10px; cursor:pointer; font-family:'Outfit',sans-serif; font-weight:600; font-size:15px; background:linear-gradient(135deg,var(--accent),#9b59b6); color:#fff; transition:all .25s; }
+  .btn:hover { opacity:.9; transform:translateY(-1px); }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:28px; }
+  .order-id { font-size:26px; font-weight:700; color:var(--accent2); letter-spacing:1px; }
+  .order-meta { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px; }
+  .meta-item label { font-size:12px; color:var(--muted); display:block; margin-bottom:3px; }
+  .meta-item .val { font-size:14px; font-weight:500; }
+  .status-badge { display:inline-block; padding:6px 16px; border-radius:20px; font-size:13px; font-weight:600; }
+  .status-pending   { background:rgba(255,216,110,.15); color:var(--warn); border:1px solid rgba(255,216,110,.3); }
+  .status-accepted  { background:rgba(72,207,173,.15); color:var(--success); border:1px solid rgba(72,207,173,.3); }
+  .status-rejected  { background:rgba(255,107,107,.15); color:var(--danger); border:1px solid rgba(255,107,107,.3); }
+  .status-preparing { background:rgba(108,99,255,.15); color:var(--accent); border:1px solid rgba(108,99,255,.3); }
+  .status-ready     { background:rgba(72,207,173,.25); color:#5fffcf; border:1px solid var(--success); }
+  .status-completed { background:rgba(72,207,173,.2); color:var(--success); border:1px solid var(--success); }
+  .status-cancelled { background:rgba(255,107,107,.1); color:var(--danger); border:1px solid rgba(255,107,107,.2); }
+  .timeline { margin-top:24px; border-left:2px solid var(--border); padding-left:20px; }
+  .timeline-item { margin-bottom:16px; position:relative; }
+  .timeline-item::before { content:''; position:absolute; left:-25px; top:5px; width:10px; height:10px; border-radius:50%; background:var(--accent); }
+  .timeline-item .ts { font-size:11px; color:var(--muted); }
+  .timeline-item .ev { font-size:14px; font-weight:500; }
+  .items-list { margin-top:20px; border-top:1px solid var(--border); padding-top:16px; }
+  .items-list h3 { font-size:14px; color:var(--muted); margin-bottom:12px; }
+  .item-row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
+  .item-row:last-child { border:none; }
+  .total-row { display:flex; justify-content:space-between; padding-top:12px; font-weight:700; color:var(--accent2); }
+  .feedback-form { margin-top:24px; border-top:1px solid var(--border); padding-top:20px; }
+  .stars { display:flex; gap:8px; margin-bottom:12px; }
+  .star { font-size:28px; cursor:pointer; opacity:.4; transition:all .2s; }
+  .star.active { opacity:1; }
+  textarea { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 14px; color:var(--text); font-family:'Outfit',sans-serif; font-size:14px; resize:vertical; }
+  .empty { text-align:center; padding:60px 20px; color:var(--muted); }
+  .empty .icon { font-size:50px; margin-bottom:16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">🛒</div>
+    <div>
+      <div class="brand-name">MultiShop</div>
+      <div class="brand-sub">Order System</div>
+    </div>
+  </div>
+  <nav>
+    <a href="order.html">Place Order</a>
+    <a href="track.html" class="active">Track Order</a>
+    <a href="admin.html">Admin</a>
+    <a href="shop.html">Shop Panel</a>
+  </nav>
+</header>
+
+<div class="container">
+  <h2 style="margin-bottom:8px; font-size:26px;">Track Your Order</h2>
+  <p style="color:var(--muted); margin-bottom:24px; font-size:14px;">Enter your Order ID to see live status and history.</p>
+
+  <div class="search-box">
+    <input type="text" id="orderIdInput" placeholder="e.g. ORD-123456" />
+    <button class="btn" onclick="trackOrder()">Track →</button>
+  </div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const BASE = '';
+let selectedRating = 0;
+
+// Auto-fill from URL param
+const params = new URLSearchParams(window.location.search);
+if (params.get('id')) {
+  document.getElementById('orderIdInput').value = params.get('id');
+  setTimeout(trackOrder, 300);
+}
+
+async function trackOrder() {
+  const id = document.getElementById('orderIdInput').value.trim();
+  if (!id) return;
+
+  const [orderRes, logRes] = await Promise.all([
+    fetch(`${BASE}/api/orders/${id}`),
+    fetch(`${BASE}/api/logs?orderId=${id}`),
+  ]);
+
+  if (!orderRes.ok) {
+    document.getElementById('result').innerHTML = `
+      <div class="empty"><div class="icon">🔍</div><p>No order found with ID <strong>${id}</strong></p></div>`;
+    return;
+  }
+
+  const order = await orderRes.json();
+  const logData = await logRes.json();
+
+  const total = order.items.reduce((s, i) => s + i.subtotal, 0);
+  const showFeedback = order.orderStatus === 'completed' && !order.feedback;
+
+  document.getElementById('result').innerHTML = `
+    <div class="card">
+      <div class="order-id">${order.orderId}</div>
+      <div style="margin-top:10px;">
+        <span class="status-badge status-${order.orderStatus}">${order.orderStatus.toUpperCase()}</span>
+        <span style="margin-left:10px;" class="status-badge status-${order.paymentStatus === 'paid' ? 'accepted' : 'pending'}">
+          💳 ${order.paymentStatus.toUpperCase()}
+        </span>
+      </div>
+
+      <div class="order-meta">
+        <div class="meta-item"><label>Shop</label><div class="val">${order.shopName}</div></div>
+        <div class="meta-item"><label>Delivery</label><div class="val">${order.deliveryType}</div></div>
+        <div class="meta-item"><label>Customer</label><div class="val">${order.customerName}</div></div>
+        <div class="meta-item"><label>Phone</label><div class="val">${order.phone}</div></div>
+        ${order.location ? `<div class="meta-item" style="grid-column:1/-1"><label>Location</label><div class="val">${order.location}</div></div>` : ''}
+        ${order.notes ? `<div class="meta-item" style="grid-column:1/-1"><label>Notes</label><div class="val">${order.notes}</div></div>` : ''}
+      </div>
+
+      <div class="items-list">
+        <h3>ORDER ITEMS</h3>
+        ${order.items.map(i => `
+          <div class="item-row"><span>${i.name} × ${i.qty}</span><span>₦${i.subtotal.toLocaleString()}</span></div>
+        `).join('')}
+        <div class="total-row"><span>Total</span><span>₦${total.toLocaleString()}</span></div>
+      </div>
+
+      ${logData.logs.length > 0 ? `
+      <div class="timeline" style="margin-top:24px;">
+        ${logData.logs.map(l => `
+          <div class="timeline-item">
+            <div class="ev">${l.status}${l.notes ? ' — ' + l.notes : ''} <span style="color:var(--muted); font-size:12px;">[${l.actor}]</span></div>
+            <div class="ts">${new Date(l.timestamp).toLocaleString()}</div>
+          </div>
+        `).join('')}
+      </div>` : ''}
+
+      ${showFeedback ? `
+      <div class="feedback-form">
+        <div style="font-size:15px; font-weight:600; color:var(--accent); margin-bottom:10px;">⭐ Rate your experience</div>
+        <div class="stars" id="starsRow">
+          ${[1,2,3,4,5].map(n => `<span class="star" data-val="${n}" onclick="setRating(${n})">★</span>`).join('')}
+        </div>
+        <textarea id="fbComment" rows="2" placeholder="Optional comment..."></textarea>
+        <button class="btn" style="margin-top:12px;" onclick="submitFeedback('${order.orderId}')">Submit Feedback</button>
+      </div>` : order.feedback ? `
+      <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+        <div style="color:var(--muted); font-size:13px;">Your feedback</div>
+        <div style="font-size:20px; margin:6px 0;">${'★'.repeat(order.feedback.rating)}${'☆'.repeat(5-order.feedback.rating)}</div>
+        <div style="font-size:14px; color:var(--muted);">${order.feedback.comment || ''}</div>
+      </div>` : ''}
+    </div>`;
+}
+
+function setRating(n) {
+  selectedRating = n;
+  document.querySelectorAll('.star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= n);
+  });
+}
+
+async function submitFeedback(orderId) {
+  if (!selectedRating) { alert('Please select a rating.'); return; }
+  const comment = document.getElementById('fbComment').value.trim();
+  const res = await fetch(`${BASE}/api/orders/${orderId}/feedback`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rating: selectedRating, comment }),
+  });
+  if (res.ok) { trackOrder(); }
+}
+</script>
+</body>
+</html>

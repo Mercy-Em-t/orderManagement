@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Shop Panel | Multi-Shop Ordering System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--accent:#6c63ff;--accent2:#48cfad;--text:#e8eaf6;--muted:#7b7fa3;--border:#2e3250;--danger:#ff6b6b;--success:#48cfad;--warn:#ffd86e;--radius:14px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{background:linear-gradient(135deg,#1a1d27,#12152a);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#48cfad,#26a19b);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .brand-name{font-size:17px;font-weight:700;}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:13px;transition:color .2s;}
+  nav a:hover,nav a.active{color:var(--accent);}
+  .container{max-width:1000px;margin:0 auto;padding:30px 20px;}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:22px;}
+  .panel-title{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:18px;}
+  select,input{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;}
+  select:focus,input:focus{outline:none;border-color:var(--accent2);}
+  .order-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px;transition:border-color .2s;}
+  .order-card:hover{border-color:var(--border);}
+  .order-card.urgent{border-color:var(--warn);}
+  .order-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .order-id{font-size:18px;font-weight:700;color:var(--accent2);}
+  .badge{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-pending{background:rgba(255,216,110,.15);color:var(--warn);}
+  .badge-accepted{background:rgba(72,207,173,.15);color:var(--success);}
+  .badge-rejected{background:rgba(255,107,107,.15);color:var(--danger);}
+  .badge-preparing{background:rgba(108,99,255,.15);color:var(--accent);}
+  .badge-ready{background:rgba(72,207,173,.25);color:#5fffcf;}
+  .order-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:14px;}
+  .order-meta span{color:var(--muted);}
+  .items-table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px;}
+  .items-table th{text-align:left;color:var(--muted);font-weight:500;padding:6px 0;border-bottom:1px solid var(--border);}
+  .items-table td{padding:6px 0;border-bottom:1px solid rgba(46,50,80,.4);}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;}
+  .btn{padding:9px 18px;border:none;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-weight:600;font-size:13px;transition:all .2s;}
+  .btn-accept{background:var(--success);color:#0f1117;}
+  .btn-accept:hover{opacity:.85;transform:translateY(-1px);}
+  .btn-reject{background:var(--danger);color:#fff;}
+  .btn-reject:hover{opacity:.85;}
+  .btn-preparing{background:var(--accent);color:#fff;}
+  .btn-ready{background:var(--warn);color:#0f1117;}
+  .btn-complete{background:var(--success);color:#0f1117;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn:hover{opacity:.85;}
+  .shop-select-area{text-align:center;padding:60px 20px;}
+  .shop-select-area h2{font-size:26px;margin-bottom:20px;}
+  .empty{text-align:center;padding:40px;color:var(--muted);}
+  .empty .icon{font-size:40px;margin-bottom:12px;}
+  #autoRefreshBadge{background:rgba(72,207,173,.15);color:var(--success);padding:4px 12px;border-radius:20px;font-size:12px;margin-left:10px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">🏪</div>
+    <div><div class="brand-name">Shop Panel</div></div>
+  </div>
+  <nav>
+    <a href="order.html">Customer Form</a>
+    <a href="track.html">Track Order</a>
+    <a href="admin.html">Admin</a>
+    <a href="shop.html" class="active">Shop Panel</a>
+    <span id="autoRefreshBadge">🔄 Auto-refresh ON</span>
+  </nav>
+</header>
+
+<div class="container">
+  <div id="shopSelectArea">
+    <div class="panel">
+      <div class="panel-title">🏪 Select Your Shop</div>
+      <select id="shopSelector" onchange="selectShop()" style="width:100%;padding:12px;">
+        <option value="">-- Choose your shop --</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="shopPanel" style="display:none;">
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap;">
+      <h2 id="shopTitle" style="font-size:24px;"></h2>
+      <select id="statusFilter" onchange="loadShopOrders()" style="padding:8px 12px;">
+        <option value="pending">📨 Pending (new)</option>
+        <option value="accepted">✅ Accepted</option>
+        <option value="preparing">🍳 Preparing</option>
+        <option value="ready">📦 Ready</option>
+        <option value="">All</option>
+      </select>
+    </div>
+    <div id="ordersContainer"></div>
+  </div>
+</div>
+
+<script>
+const BASE = '';
+let currentShopId = null;
+let refreshTimer = null;
+
+// ─── Load Shops in selector ───────────────────────────
+async function loadShopsList() {
+  const res = await fetch(`${BASE}/api/shops`);
+  const data = await res.json();
+  const sel = document.getElementById('shopSelector');
+  data.shops.forEach(s => {
+    const opt = document.createElement('option');
+    opt.value = s.id;
+    opt.textContent = `${s.name} (${s.category})`;
+    sel.appendChild(opt);
+  });
+}
+
+function selectShop() {
+  currentShopId = document.getElementById('shopSelector').value;
+  if (!currentShopId) return;
+  document.getElementById('shopPanel').style.display = 'block';
+  document.getElementById('shopTitle').textContent = document.getElementById('shopSelector').selectedOptions[0].text;
+  loadShopOrders();
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(loadShopOrders, 10000); // auto-refresh every 10s
+}
+
+// ─── Load Orders for shop ─────────────────────────────
+async function loadShopOrders() {
+  if (!currentShopId) return;
+  const status = document.getElementById('statusFilter').value;
+  let url = `${BASE}/api/orders?shopId=${currentShopId}`;
+  if (status) url += `&status=${status}`;
+
+  const res = await fetch(url);
+  const data = await res.json();
+  const container = document.getElementById('ordersContainer');
+
+  if (!data.orders.length) {
+    container.innerHTML = `<div class="empty"><div class="icon">📭</div><p>No ${status || ''} orders for this shop.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = data.orders.map(o => {
+    const total = o.items.reduce((s, i) => s + i.subtotal, 0);
+    return `
+    <div class="order-card ${o.orderStatus === 'pending' ? 'urgent' : ''}">
+      <div class="order-header">
+        <div class="order-id">${o.orderId}</div>
+        <span class="badge badge-${o.orderStatus}">${o.orderStatus.toUpperCase()}</span>
+      </div>
+      <div class="order-meta">
+        <div><span>Customer: </span>${o.customerName}</div>
+        <div><span>Phone: </span>${o.phone}</div>
+        <div><span>Delivery: </span>${o.deliveryType}</div>
+        <div><span>Payment: </span>${o.paymentStatus}</div>
+        ${o.location ? `<div style="grid-column:1/-1"><span>Location: </span>${o.location}</div>` : ''}
+        ${o.notes ? `<div style="grid-column:1/-1"><span>Notes: </span>${o.notes}</div>` : ''}
+      </div>
+      <table class="items-table">
+        <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          ${o.items.map(i => `
+            <tr>
+              <td>${i.name}</td><td>${i.qty}</td>
+              <td>₦${i.price.toLocaleString()}</td>
+              <td>₦${i.subtotal.toLocaleString()}</td>
+            </tr>`).join('')}
+        </tbody>
+        <tfoot>
+          <tr><td colspan="3" style="text-align:right;font-weight:700;color:var(--muted);padding:8px 0;">TOTAL</td>
+          <td style="font-weight:700;color:var(--accent2);">₦${total.toLocaleString()}</td></tr>
+        </tfoot>
+      </table>
+      <div class="actions">
+        ${renderActions(o)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderActions(o) {
+  const btns = [];
+  if (o.orderStatus === 'pending') {
+    btns.push(`<button class="btn btn-accept" onclick="shopDecision('${o.orderId}','accepted')">✅ Accept</button>`);
+    btns.push(`<button class="btn btn-reject" onclick="shopDecision('${o.orderId}','rejected')">❌ Reject</button>`);
+  }
+  if (o.orderStatus === 'accepted') {
+    btns.push(`<button class="btn btn-preparing" onclick="updateStatus('${o.orderId}','preparing')">🍳 Start Preparing</button>`);
+  }
+  if (o.orderStatus === 'preparing') {
+    btns.push(`<button class="btn btn-ready" onclick="updateStatus('${o.orderId}','ready')">📦 Mark Ready</button>`);
+  }
+  if (o.orderStatus === 'ready') {
+    btns.push(`<button class="btn btn-complete" onclick="updateStatus('${o.orderId}','completed')">✔️ Complete Order</button>`);
+  }
+  return btns.join('') || '<span style="color:var(--muted);font-size:13px;">No actions available for this status.</span>';
+}
+
+async function shopDecision(orderId, decision) {
+  const reason = decision === 'rejected' ? prompt('Reason for rejection (optional):') : '';
+  const res = await fetch(`${BASE}/api/orders/${orderId}/shop-decision`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ decision, reason: reason || '' }),
+  });
+  const data = await res.json();
+  if (res.ok) loadShopOrders();
+  else alert(data.error);
+}
+
+async function updateStatus(orderId, status) {
+  const res = await fetch(`${BASE}/api/orders/${orderId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, actor: 'shop' }),
+  });
+  const data = await res.json();
+  if (res.ok) loadShopOrders();
+  else alert(data.error);
+}
+
+loadShopsList();
+</script>
+</body>
+</html>

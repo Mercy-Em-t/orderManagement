@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Dashboard | Multi-Shop Ordering System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--accent:#6c63ff;--accent2:#48cfad;--text:#e8eaf6;--muted:#7b7fa3;--border:#2e3250;--danger:#ff6b6b;--success:#48cfad;--warn:#ffd86e;--radius:14px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;}
+  header{background:linear-gradient(135deg,#1a1d27,#12152a);border-bottom:1px solid var(--border);padding:18px 32px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .brand-name{font-size:17px;font-weight:700;}
+  .brand-sub{font-size:11px;color:var(--muted);}
+  nav a{color:var(--muted);text-decoration:none;margin-left:18px;font-size:13px;transition:color .2s;}
+  nav a:hover,nav a.active{color:var(--accent);}
+  .layout{display:flex;flex:1;}
+  .sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);padding:20px 0;flex-shrink:0;}
+  .sidebar-link{display:flex;align-items:center;gap:10px;padding:12px 20px;color:var(--muted);text-decoration:none;font-size:14px;transition:all .2s;cursor:pointer;border-left:3px solid transparent;}
+  .sidebar-link:hover,.sidebar-link.active{color:var(--text);background:rgba(108,99,255,.1);border-left-color:var(--accent);}
+  .main{flex:1;padding:28px;overflow-y:auto;}
+  .metrics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:28px;}
+  .metric{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;}
+  .metric .val{font-size:32px;font-weight:700;color:var(--accent2);}
+  .metric .lbl{font-size:12px;color:var(--muted);margin-top:4px;}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:22px;}
+  .panel-title{font-size:15px;font-weight:600;color:var(--accent);margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  select,input[type=text]{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;}
+  select:focus,input[type=text]:focus{outline:none;border-color:var(--accent);}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 12px;color:var(--muted);font-weight:500;border-bottom:1px solid var(--border);}
+  td{padding:10px 12px;border-bottom:1px solid rgba(46,50,80,.5);}
+  tr:hover td{background:rgba(108,99,255,.05);}
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-pending{background:rgba(255,216,110,.15);color:var(--warn);}
+  .badge-accepted,.badge-paid{background:rgba(72,207,173,.15);color:var(--success);}
+  .badge-rejected,.badge-cancelled,.badge-failed{background:rgba(255,107,107,.15);color:var(--danger);}
+  .badge-preparing{background:rgba(108,99,255,.15);color:var(--accent);}
+  .badge-ready{background:rgba(72,207,173,.25);color:#5fffcf;}
+  .badge-completed{background:rgba(72,207,173,.2);color:var(--success);}
+  .badge-unpaid{background:rgba(255,216,110,.1);color:var(--warn);}
+  .badge-refunded{background:rgba(155,89,182,.2);color:#c39bd3;}
+  .btn{padding:7px 14px;border:none;border-radius:8px;cursor:pointer;font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;transition:all .2s;}
+  .btn-xs{padding:4px 10px;font-size:11px;border-radius:6px;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{opacity:.85;}
+  .btn-success{background:var(--success);color:#0f1117;}
+  .btn-success:hover{opacity:.85;}
+  .btn-danger{background:var(--danger);color:#fff;}
+  .btn-danger:hover{opacity:.85;}
+  .btn-warn{background:var(--warn);color:#0f1117;}
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:1000;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;}
+  .modal-title{font-size:17px;font-weight:700;margin-bottom:18px;color:var(--accent);}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;margin-top:12px;}
+  .close-btn{float:right;background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;}
+  .section{display:none;}
+  .section.active{display:block;}
+  .log-item{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+  .log-item:last-child{border:none;}
+  .log-meta{font-size:11px;color:var(--muted);margin-top:3px;}
+  .empty{text-align:center;padding:40px;color:var(--muted);}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">⚙️</div>
+    <div>
+      <div class="brand-name">Admin Panel</div>
+      <div class="brand-sub">Multi-Shop Ordering System</div>
+    </div>
+  </div>
+  <nav>
+    <a href="order.html">Customer Form</a>
+    <a href="track.html">Track</a>
+    <a href="shop.html">Shop Panel</a>
+    <a href="admin.html" class="active">Admin</a>
+  </nav>
+</header>
+
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-link active" onclick="showSection('overview')">📊 Overview</div>
+    <div class="sidebar-link" onclick="showSection('orders')">📦 Orders</div>
+    <div class="sidebar-link" onclick="showSection('customers')">👤 Customers</div>
+    <div class="sidebar-link" onclick="showSection('shops')">🏪 Shops</div>
+    <div class="sidebar-link" onclick="showSection('logs')">📋 Activity Log</div>
+  </div>
+
+  <div class="main">
+    <!-- OVERVIEW -->
+    <div class="section active" id="sec-overview">
+      <h2 style="font-size:22px;margin-bottom:20px;">Dashboard Overview</h2>
+      <div class="metrics-grid" id="metricsGrid"></div>
+      <div class="panel">
+        <div class="panel-title">🕒 Recent Orders</div>
+        <table id="recentTable">
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Shop</th><th>Status</th><th>Payment</th><th>Time</th></tr></thead>
+          <tbody id="recentBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="section" id="sec-orders">
+      <h2 style="font-size:22px;margin-bottom:20px;">All Orders</h2>
+      <div class="filters">
+        <select id="filterStatus" onchange="loadOrders()">
+          <option value="">All Statuses</option>
+          <option>pending</option><option>accepted</option><option>preparing</option>
+          <option>ready</option><option>completed</option><option>rejected</option><option>cancelled</option>
+        </select>
+        <select id="filterPayment" onchange="loadOrders()">
+          <option value="">All Payments</option>
+          <option>unpaid</option><option>paid</option><option>failed</option><option>refunded</option>
+        </select>
+        <input type="text" id="filterPhone" placeholder="Search by phone…" oninput="loadOrders()" />
+        <button class="btn btn-primary" onclick="loadOrders()">Refresh</button>
+      </div>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Order ID</th><th>Customer</th><th>Shop</th><th>Items</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS -->
+    <div class="section" id="sec-customers">
+      <h2 style="font-size:22px;margin-bottom:20px;">Customers</h2>
+      <div class="panel">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Registered</th><th>Orders</th></tr></thead>
+          <tbody id="customersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SHOPS -->
+    <div class="section" id="sec-shops">
+      <h2 style="font-size:22px;margin-bottom:20px;">Shops & Catalogues</h2>
+      <div id="shopsContainer"></div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="section" id="sec-logs">
+      <h2 style="font-size:22px;margin-bottom:20px;">Activity Log</h2>
+      <div class="filters">
+        <input type="text" id="logOrderIdFilter" placeholder="Filter by Order ID…" oninput="loadLogs()" />
+      </div>
+      <div class="panel" id="logsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- STATUS UPDATE MODAL -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModal()">×</button>
+    <div class="modal-title">Update Order Status</div>
+    <div id="modalOrderId" style="font-size:20px;font-weight:700;color:var(--accent2);margin-bottom:16px;"></div>
+    <label>New Status</label>
+    <select id="newStatus">
+      <option>accepted</option><option>preparing</option><option>ready</option>
+      <option>completed</option><option>cancelled</option><option>rejected</option>
+    </select>
+    <label>Actor</label>
+    <input type="text" id="statusActor" value="admin" />
+    <label>Notes</label>
+    <input type="text" id="statusNotes" placeholder="Optional notes…" />
+    <div style="margin-top:18px;display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="submitStatus()">Update</button>
+      <button class="btn" style="background:var(--border);color:var(--text);" onclick="closeModal()">Cancel</button>
+    </div>
+    <div id="paymentSection" style="margin-top:20px;border-top:1px solid var(--border);padding-top:16px;">
+      <label>Payment Status</label>
+      <select id="newPayment">
+        <option>unpaid</option><option>paid</option><option>failed</option><option>refunded</option>
+      </select>
+      <button class="btn btn-success" style="margin-top:10px;" onclick="submitPayment()">Update Payment</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE = '';
+let currentOrderId = null;
+
+// ─── Section Nav ──────────────────────────────────────
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'overview')   loadOverview();
+  if (name === 'orders')     loadOrders();
+  if (name === 'customers')  loadCustomers();
+  if (name === 'shops')      loadShops();
+  if (name === 'logs')       loadLogs();
+}
+
+// ─── Overview ─────────────────────────────────────────
+async function loadOverview() {
+  const [metricsRes, ordersRes] = await Promise.all([
+    fetch(`${BASE}/api/logs/metrics`),
+    fetch(`${BASE}/api/orders`),
+  ]);
+  const metrics = await metricsRes.json();
+  const ordersData = await ordersRes.json();
+
+  document.getElementById('metricsGrid').innerHTML = `
+    <div class="metric"><div class="val">${metrics.totalOrders}</div><div class="lbl">Total Orders</div></div>
+    <div class="metric"><div class="val">${metrics.completedOrders}</div><div class="lbl">Completed</div></div>
+    <div class="metric"><div class="val">${metrics.completionRate}</div><div class="lbl">Completion Rate</div></div>
+    <div class="metric"><div class="val">${metrics.paidOrders}</div><div class="lbl">Paid Orders</div></div>
+    <div class="metric"><div class="val">${metrics.cancelledOrders}</div><div class="lbl">Cancelled</div></div>
+    <div class="metric"><div class="val">${metrics.averageCustomerRating ?? '-'}</div><div class="lbl">Avg Rating / 5</div></div>
+  `;
+
+  const recent = [...ordersData.orders].slice(-10).reverse();
+  document.getElementById('recentBody').innerHTML = recent.map(o => `
+    <tr>
+      <td style="font-weight:600;color:var(--accent2);">${o.orderId}</td>
+      <td>${o.customerName}</td>
+      <td>${o.shopName}</td>
+      <td><span class="badge badge-${o.orderStatus}">${o.orderStatus}</span></td>
+      <td><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span></td>
+      <td style="color:var(--muted);">${new Date(o.createdAt).toLocaleTimeString()}</td>
+    </tr>
+  `).join('') || '<tr><td colspan="6" class="empty">No orders yet</td></tr>';
+}
+
+// ─── Orders ───────────────────────────────────────────
+async function loadOrders() {
+  const status  = document.getElementById('filterStatus')?.value || '';
+  const payment = document.getElementById('filterPayment')?.value || '';
+  const phone   = document.getElementById('filterPhone')?.value || '';
+  let url = `${BASE}/api/orders?`;
+  if (status)  url += `status=${status}&`;
+  if (payment) url += `paymentStatus=${payment}&`;
+  if (phone)   url += `phone=${phone}&`;
+
+  const res = await fetch(url);
+  const data = await res.json();
+
+  document.getElementById('ordersBody').innerHTML = data.orders.map(o => `
+    <tr>
+      <td style="font-weight:600;color:var(--accent2);">${o.orderId}</td>
+      <td>${o.customerName}<br><span style="color:var(--muted);font-size:11px;">${o.phone}</span></td>
+      <td>${o.shopName}</td>
+      <td>${o.items.length} item(s)</td>
+      <td><span class="badge badge-${o.orderStatus}">${o.orderStatus}</span></td>
+      <td><span class="badge badge-${o.paymentStatus}">${o.paymentStatus}</span></td>
+      <td>
+        <button class="btn btn-xs btn-primary" onclick="openModal('${o.orderId}','${o.orderStatus}','${o.paymentStatus}')">Manage</button>
+      </td>
+    </tr>
+  `).join('') || '<tr><td colspan="7" class="empty">No orders found</td></tr>';
+}
+
+// ─── Customers ────────────────────────────────────────
+async function loadCustomers() {
+  const [customersRes, ordersRes] = await Promise.all([
+    fetch(`${BASE}/api/customers`),
+    fetch(`${BASE}/api/orders`),
+  ]);
+  const cData = await customersRes.json();
+  const oData = await ordersRes.json();
+
+  document.getElementById('customersBody').innerHTML = cData.customers.map(c => {
+    const total = oData.orders.filter(o => o.phone === c.phone).length;
+    return `<tr>
+      <td>${c.name}</td>
+      <td>${c.phone}</td>
+      <td>${new Date(c.createdAt).toLocaleDateString()}</td>
+      <td>${total} order(s)</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="4" class="empty">No customers yet</td></tr>';
+}
+
+// ─── Shops ────────────────────────────────────────────
+async function loadShops() {
+  const res = await fetch(`${BASE}/api/shops`);
+  const data = await res.json();
+  const container = document.getElementById('shopsContainer');
+  const shopDetails = await Promise.all(data.shops.map(s => fetch(`${BASE}/api/shops/${s.id}`).then(r => r.json())));
+  container.innerHTML = shopDetails.map(shop => `
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-title">🏪 ${shop.name} <span style="color:var(--muted);font-size:12px;">${shop.category} · ${shop.contact}</span></div>
+      <table>
+        <thead><tr><th>Product</th><th>Price</th><th>Available</th></tr></thead>
+        <tbody>
+          ${shop.catalogue.map(p => `
+            <tr>
+              <td>${p.name}</td>
+              <td>₦${p.price.toLocaleString()}</td>
+              <td><span class="badge ${p.available ? 'badge-accepted' : 'badge-rejected'}">${p.available ? 'Yes' : 'No'}</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `).join('');
+}
+
+// ─── Logs ─────────────────────────────────────────────
+async function loadLogs() {
+  const orderId = document.getElementById('logOrderIdFilter')?.value || '';
+  const url = `${BASE}/api/logs${orderId ? '?orderId=' + orderId : ''}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  const container = document.getElementById('logsContainer');
+  if (!data.logs.length) { container.innerHTML = '<div class="empty">No logs found</div>'; return; }
+  container.innerHTML = [...data.logs].reverse().map(l => `
+    <div class="log-item">
+      <strong>${l.orderId}</strong> → <span style="color:var(--accent2);">${l.status}</span>
+      ${l.notes ? `<span style="color:var(--muted);"> · ${l.notes}</span>` : ''}
+      <div class="log-meta">${l.actor} · ${new Date(l.timestamp).toLocaleString()}</div>
+    </div>
+  `).join('');
+}
+
+// ─── Modal ────────────────────────────────────────────
+function openModal(orderId, status, payStatus) {
+  currentOrderId = orderId;
+  document.getElementById('modalOrderId').textContent = orderId;
+  document.getElementById('newPayment').value = payStatus;
+  document.getElementById('modal').style;
+  document.getElementById('statusModal').classList.add('open');
+}
+function closeModal() { document.getElementById('statusModal').classList.remove('open'); }
+
+async function submitStatus() {
+  const status = document.getElementById('newStatus').value;
+  const actor  = document.getElementById('statusActor').value;
+  const notes  = document.getElementById('statusNotes').value;
+  const res = await fetch(`${BASE}/api/orders/${currentOrderId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status, actor, notes }),
+  });
+  const data = await res.json();
+  if (res.ok) { closeModal(); loadOrders(); loadOverview(); }
+  else alert(data.error);
+}
+
+async function submitPayment() {
+  const paymentStatus = document.getElementById('newPayment').value;
+  const res = await fetch(`${BASE}/api/orders/${currentOrderId}/payment`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ paymentStatus }),
+  });
+  const data = await res.json();
+  if (res.ok) { closeModal(); loadOrders(); loadOverview(); }
+  else alert(data.error);
+}
+
+// Init
+loadOverview();
+</script>
+</body>
+</html>

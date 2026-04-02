@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MultiShop | Centralized Order Management System</title>
+<meta name="description" content="Place orders from multiple shops in one place. Track your order in real time."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root{--bg:#0f1117;--surface:#1a1d27;--card:#22263a;--accent:#6c63ff;--accent2:#48cfad;--text:#e8eaf6;--muted:#7b7fa3;--border:#2e3250;--radius:14px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  header{position:sticky;top:0;z-index:100;background:rgba(15,17,23,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .brand-name{font-size:20px;font-weight:800;background:linear-gradient(135deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  nav a{color:var(--muted);text-decoration:none;margin-left:24px;font-size:14px;transition:color .2s;}
+  nav a:hover{color:var(--text);}
+  .btn-nav{margin-left:16px;padding:8px 20px;border-radius:8px;background:var(--accent);color:#fff;text-decoration:none;font-size:14px;font-weight:600;transition:all .2s;}
+  .btn-nav:hover{opacity:.9;transform:translateY(-1px);}
+
+  /* Hero */
+  .hero{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 20px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% -20%,rgba(108,99,255,.35),transparent),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(72,207,173,.2),transparent);}
+  .hero-eyebrow{display:inline-block;padding:6px 18px;background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);border-radius:20px;font-size:13px;color:var(--accent);margin-bottom:24px;}
+  .hero h1{font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1.1;margin-bottom:24px;}
+  .hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero p{font-size:18px;color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:40px;}
+  .hero-ctas{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;}
+  .btn-hero{padding:15px 36px;border-radius:12px;font-size:16px;font-weight:700;text-decoration:none;transition:all .3s;display:inline-block;}
+  .btn-primary-hero{background:linear-gradient(135deg,var(--accent),#9b59b6);color:#fff;box-shadow:0 8px 32px rgba(108,99,255,.4);}
+  .btn-primary-hero:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(108,99,255,.5);}
+  .btn-outline-hero{border:2px solid var(--border);color:var(--text);}
+  .btn-outline-hero:hover{border-color:var(--accent2);color:var(--accent2);}
+
+  /* Features */
+  .features{padding:80px 20px;max-width:1100px;margin:0 auto;}
+  .features h2{text-align:center;font-size:36px;font-weight:700;margin-bottom:12px;}
+  .features .sub{text-align:center;color:var(--muted);font-size:16px;margin-bottom:50px;}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;}
+  .feature-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all .3s;}
+  .feature-card:hover{border-color:var(--accent);transform:translateY(-4px);}
+  .feature-icon{font-size:36px;margin-bottom:16px;}
+  .feature-card h3{font-size:18px;font-weight:600;margin-bottom:10px;}
+  .feature-card p{color:var(--muted);font-size:14px;line-height:1.6;}
+
+  /* Flow */
+  .flow{background:var(--surface);padding:80px 20px;border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .flow-inner{max-width:900px;margin:0 auto;text-align:center;}
+  .flow h2{font-size:34px;font-weight:700;margin-bottom:40px;}
+  .flow-steps{display:flex;gap:0;justify-content:center;flex-wrap:wrap;}
+  .flow-step{flex:1;min-width:150px;padding:20px;position:relative;}
+  .flow-step::after{content:'→';position:absolute;right:-10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:20px;}
+  .flow-step:last-child::after{display:none;}
+  .flow-num{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;margin:0 auto 12px;}
+  .flow-step p{font-size:13px;color:var(--muted);}
+
+  /* Portal cards */
+  .portals{padding:80px 20px;max-width:1100px;margin:0 auto;}
+  .portals h2{text-align:center;font-size:34px;font-weight:700;margin-bottom:50px;}
+  .portal-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px;}
+  .portal-card{border-radius:var(--radius);padding:32px;text-decoration:none;display:block;transition:all .3s;position:relative;overflow:hidden;}
+  .portal-card::before{content:'';position:absolute;inset:0;opacity:.06;background:linear-gradient(135deg,#fff,transparent);}
+  .portal-customer{background:linear-gradient(135deg,#1e2040,#2a1f4a);border:1px solid rgba(108,99,255,.4);}
+  .portal-shop{background:linear-gradient(135deg,#0d2d2a,#1a3a37);border:1px solid rgba(72,207,173,.4);}
+  .portal-admin{background:linear-gradient(135deg,#2a1a1a,#3a1f2a);border:1px solid rgba(255,107,107,.3);}
+  .portal-track{background:linear-gradient(135deg,#1a2030,#2028415);border:1px solid rgba(255,216,110,.3);}
+  .portal-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(0,0,0,.4);}
+  .portal-icon{font-size:40px;margin-bottom:16px;}
+  .portal-card h3{font-size:20px;font-weight:700;margin-bottom:8px;color:#fff;}
+  .portal-card p{font-size:14px;color:rgba(255,255,255,.6);line-height:1.5;}
+  .portal-arrow{font-size:20px;margin-top:16px;color:rgba(255,255,255,.4);}
+
+  footer{text-align:center;padding:32px;color:var(--muted);font-size:13px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="brand-icon">🛒</div>
+    <div class="brand-name">MultiShop</div>
+  </div>
+  <nav>
+    <a href="order.html">Place Order</a>
+    <a href="track.html">Track Order</a>
+    <a href="shop.html">Shop Panel</a>
+    <a href="admin.html">Admin</a>
+    <a class="btn-nav" href="order.html">Order Now →</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">🚀 Centralized Multi-Shop Ordering System</div>
+  <h1>One platform.<br><span>All your shops.</span></h1>
+  <p>Browse products from multiple shops, place orders in seconds, track fulfillment in real time, and pay with confidence.</p>
+  <div class="hero-ctas">
+    <a href="order.html" class="btn-hero btn-primary-hero">Start Ordering →</a>
+    <a href="track.html" class="btn-hero btn-outline-hero">Track My Order</a>
+  </div>
+</section>
+
+<section class="features">
+  <h2>Everything in one place</h2>
+  <p class="sub">Designed for customers, shops, and admins — all from a single system.</p>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🏪</div>
+      <h3>Multiple Shops</h3>
+      <p>Browse and order from different categories — food, groceries, fashion — all in one checkout flow.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Real-Time Tracking</h3>
+      <p>Track every stage of your order: placed → accepted → preparing → ready → delivered.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Centralized Control</h3>
+      <p>All communication flows through the system. No chaos, no missed messages.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">💳</div>
+      <h3>Payment Tracking</h3>
+      <p>Payment status is recorded and updated at every step. Full audit trail for every order.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⭐</div>
+      <h3>Customer Feedback</h3>
+      <p>Rate your experience after every completed order to help shops improve.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Admin Dashboard</h3>
+      <p>Full visibility into orders, customers, shops, activity logs, and performance metrics.</p>
+    </div>
+  </div>
+</section>
+
+<section class="flow">
+  <div class="flow-inner">
+    <h2>How It Works</h2>
+    <div class="flow-steps">
+      <div class="flow-step"><div class="flow-num">1</div><strong>Browse</strong><p>Choose shop & products</p></div>
+      <div class="flow-step"><div class="flow-num">2</div><strong>Order</strong><p>Submit your cart</p></div>
+      <div class="flow-step"><div class="flow-num">3</div><strong>Confirm</strong><p>Get Order ID</p></div>
+      <div class="flow-step"><div class="flow-num">4</div><strong>Shop Acts</strong><p>Accepts & prepares</p></div>
+      <div class="flow-step"><div class="flow-num">5</div><strong>Pay</strong><p>When order is ready</p></div>
+      <div class="flow-step"><div class="flow-num">6</div><strong>Receive</strong><p>Pickup or delivery</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="portals">
+  <h2>Access Your Portal</h2>
+  <div class="portal-grid">
+    <a href="order.html" class="portal-card portal-customer">
+      <div class="portal-icon">🛒</div>
+      <h3>Customer</h3>
+      <p>Browse catalogues, add to cart, checkout, and get your unique Order ID.</p>
+      <div class="portal-arrow">→</div>
+    </a>
+    <a href="track.html" class="portal-card portal-track">
+      <div class="portal-icon">📍</div>
+      <h3>Track Order</h3>
+      <p>Enter your Order ID to see live status, item breakdown, and history.</p>
+      <div class="portal-arrow">→</div>
+    </a>
+    <a href="shop.html" class="portal-card portal-shop">
+      <div class="portal-icon">🏪</div>
+      <h3>Shop Panel</h3>
+      <p>View incoming orders, accept or reject, and update fulfillment status.</p>
+      <div class="portal-arrow">→</div>
+    </a>
+    <a href="admin.html" class="portal-card portal-admin">
+      <div class="portal-icon">⚙️</div>
+      <h3>Admin</h3>
+      <p>Full system control — manage orders, monitor metrics, resolve issues.</p>
+      <div class="portal-arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 MultiShop Order Management System · V1 · Built for scalability and control</p>
+</footer>
+</body>
+</html>

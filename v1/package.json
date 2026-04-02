@@ -1,0 +1,21 @@
+{
+  "name": "centralized-multishop-ordering-system",
+  "version": "1.0.0",
+  "description": "Centralized Multi-Shop Ordering System — V1",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["ordering", "multishop", "ecommerce", "backend"],
+  "author": "System Admin",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.0",
+    "express": "^5.2.1",
+    "morgan": "^1.10.1",
+    "uuid": "^13.0.0"
+  }
+}

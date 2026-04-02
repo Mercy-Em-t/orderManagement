@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Place Order | Multi-Shop Ordering System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #22263a;
+    --accent: #6c63ff;
+    --accent2: #48cfad;
+    --text: #e8eaf6;
+    --muted: #7b7fa3;
+    --border: #2e3250;
+    --danger: #ff6b6b;
+    --success: #48cfad;
+    --warn: #ffd86e;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Outfit', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+  
+  header {
+    background: linear-gradient(135deg, #1a1d27 0%, #12152a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .brand-name { font-size: 18px; font-weight: 700; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+  
+  nav a { color: var(--muted); text-decoration: none; margin-left: 20px; font-size: 14px; transition: color .2s; }
+  nav a:hover, nav a.active { color: var(--accent); }
+
+  .hero {
+    background: linear-gradient(135deg, #1c1f36 0%, #111326 100%);
+    padding: 60px 40px 40px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 { font-size: 38px; font-weight: 700; background: linear-gradient(135deg, #fff 0%, var(--accent)) ; -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { color: var(--muted); margin-top: 10px; font-size: 16px; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; margin-bottom: 28px; }
+  .panel-title { font-size: 16px; font-weight: 600; margin-bottom: 20px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .shop-card {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 12px;
+    padding: 20px; cursor: pointer; transition: all .25s;
+  }
+  .shop-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+  .shop-card.selected { border-color: var(--accent); background: #1e2040; }
+  .shop-name { font-weight: 600; font-size: 16px; }
+  .shop-cat { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .catalogue-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .product-card {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 12px;
+    padding: 16px; transition: all .25s; position: relative;
+  }
+  .product-card.unavailable { opacity: 0.4; pointer-events: none; }
+  .product-name { font-weight: 500; font-size: 15px; }
+  .product-price { color: var(--accent2); font-weight: 700; font-size: 17px; margin-top: 6px; }
+  .product-badge { position: absolute; top: 10px; right: 10px; background: var(--danger); color: #fff; font-size: 10px; padding: 2px 8px; border-radius: 20px; }
+  
+  .qty-control { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+  .qty-btn { width: 28px; height: 28px; border-radius: 50%; border: none; background: var(--border); color: var(--text); cursor: pointer; font-size: 16px; transition: background .2s; display: flex; align-items: center; justify-content: center; }
+  .qty-btn:hover { background: var(--accent); }
+  .qty-val { min-width: 20px; text-align: center; font-weight: 600; }
+
+  .cart-list { list-style: none; }
+  .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .cart-item:last-child { border: none; }
+  .cart-total { font-size: 20px; font-weight: 700; color: var(--accent2); margin-top: 14px; text-align: right; }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; margin-top: 14px; }
+  input, select, textarea {
+    width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; color: var(--text); font-family: 'Outfit', sans-serif; font-size: 14px;
+    transition: border-color .2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    padding: 13px 28px; border: none; border-radius: 10px; cursor: pointer;
+    font-family: 'Outfit', sans-serif; font-weight: 600; font-size: 15px; transition: all .25s;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #9b59b6); color: #fff; width: 100%; margin-top: 20px; }
+  .btn-primary:hover { opacity: .9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,.4); }
+  .btn-primary:disabled { opacity: .4; transform: none; cursor: not-allowed; }
+
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: 16px 22px;
+    font-size: 14px; z-index: 9999; display: none; animation: slideUp .3s ease;
+    max-width: 340px; box-shadow: 0 8px 32px rgba(0,0,0,.5);
+  }
+  .toast.success { border-color: var(--success); }
+  .toast.error   { border-color: var(--danger); }
+  .toast-order-id { font-size: 18px; font-weight: 700; color: var(--accent2); margin-top: 8px; letter-spacing: 1px; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hidden { display: none !important; }
+  .step-indicator { display: flex; align-items: center; gap: 0; margin-bottom: 30px; }
+  .step { flex: 1; text-align: center; padding: 12px; font-size: 13px; color: var(--muted); border-bottom: 3px solid var(--border); transition: all .3s; }
+  .step.active { color: var(--accent); border-color: var(--accent); font-weight: 600; }
+  .step.done { color: var(--success); border-color: var(--success); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🛒</div>
+    <div>
+      <div class="brand-name">MultiShop</div>
+      <div class="brand-sub">Order System</div>
+    </div>
+  </div>
+  <nav>
+    <a href="order.html" class="active">Place Order</a>
+    <a href="track.html">Track Order</a>
+    <a href="admin.html">Admin</a>
+    <a href="shop.html">Shop Panel</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Place Your Order</h1>
+  <p>Browse shops, build your cart, and submit in seconds.</p>
+</div>
+
+<div class="container">
+  <div class="step-indicator">
+    <div class="step active" id="step1">1 · Choose Shop</div>
+    <div class="step" id="step2">2 · Add Items</div>
+    <div class="step" id="step3">3 · Checkout</div>
+  </div>
+
+  <!-- STEP 1: Shop Selection -->
+  <div id="shopStep" class="panel">
+    <div class="panel-title">🏪 Choose a Shop</div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+
+  <!-- STEP 2: Catalogue -->
+  <div id="catalogueStep" class="panel hidden">
+    <div class="panel-title">📦 <span id="shopLabel">Shop Products</span></div>
+    <div class="catalogue-grid" id="catalogueGrid"></div>
+    <div style="margin-top:20px;">
+      <button class="btn" style="background:var(--border);color:var(--text);border-radius:10px;padding:10px 20px;" onclick="backToShops()">← Back</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: Cart + Checkout -->
+  <div id="cartStep" class="panel hidden">
+    <div class="panel-title">🛒 Cart & Checkout</div>
+    <ul class="cart-list" id="cartList"></ul>
+    <div class="cart-total" id="cartTotal"></div>
+
+    <div style="margin-top:24px; border-top:1px solid var(--border); padding-top:20px;">
+      <div style="font-size:15px; font-weight:600; margin-bottom:4px; color:var(--accent)">📋 Your Details</div>
+      <label>Full Name *</label>
+      <input type="text" id="custName" placeholder="e.g. Jane Doe" />
+      <label>Phone Number *</label>
+      <input type="tel" id="custPhone" placeholder="e.g. +1-555-0100" />
+      <label>Delivery Type *</label>
+      <select id="deliveryType">
+        <option value="pickup">Pickup</option>
+        <option value="delivery">Delivery</option>
+      </select>
+      <div id="locationRow" class="hidden">
+        <label>Delivery Location</label>
+        <input type="text" id="location" placeholder="e.g. 12 Main Street, Apt 4B" />
+      </div>
+      <label>Notes (optional)</label>
+      <textarea id="notes" rows="2" placeholder="Special instructions..."></textarea>
+      <button class="btn btn-primary" id="submitBtn" onclick="submitOrder()">Submit Order →</button>
+    </div>
+    <div style="margin-top:14px;">
+      <button class="btn" style="background:var(--border);color:var(--text);border-radius:10px;padding:10px 20px;" onclick="backToCatalogue()">← Edit Cart</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div id="toastMsg"></div>
+  <div class="toast-order-id" id="toastOrderId"></div>
+</div>
+
+<script>
+const BASE = '';
+let selectedShop = null;
+let catalogue = [];
+let cart = {}; // productId -> { product, qty }
+
+// ─── Load Shops ───────────────────────────────────────
+async function loadShops() {
+  const res = await fetch(`${BASE}/api/shops`);
+  const data = await res.json();
+  const grid = document.getElementById('shopGrid');
+  grid.innerHTML = data.shops.map(s => `
+    <div class="shop-card" onclick="selectShop('${s.id}','${s.name}')">
+      <div class="shop-name">${s.name}</div>
+      <div class="shop-cat">${s.category}</div>
+    </div>
+  `).join('');
+}
+
+async function selectShop(id, name) {
+  selectedShop = { id, name };
+  document.getElementById('shopLabel').textContent = name;
+  document.getElementById('shopStep').classList.add('hidden');
+  document.getElementById('catalogueStep').classList.remove('hidden');
+  setStep(2);
+  
+  const res = await fetch(`${BASE}/api/shops/${id}/catalogue`);
+  const data = await res.json();
+  catalogue = data.catalogue;
+  cart = {};
+  renderCatalogue();
+}
+
+function renderCatalogue() {
+  const grid = document.getElementById('catalogueGrid');
+  grid.innerHTML = catalogue.map(p => {
+    const qty = cart[p.id]?.qty || 0;
+    return `
+    <div class="product-card ${p.available ? '' : 'unavailable'}">
+      ${!p.available ? '<span class="product-badge">Unavailable</span>' : ''}
+      <div class="product-name">${p.name}</div>
+      <div class="product-price">₦${p.price.toLocaleString()}</div>
+      <div class="qty-control">
+        <button class="qty-btn" onclick="adjustQty('${p.id}',-1)">−</button>
+        <span class="qty-val" id="qty-${p.id}">${qty}</span>
+        <button class="qty-btn" onclick="adjustQty('${p.id}',1)">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function adjustQty(id, delta) {
+  const product = catalogue.find(p => p.id === id);
+  if (!product) return;
+  const current = cart[id]?.qty || 0;
+  const newQty = Math.max(0, current + delta);
+  if (newQty === 0) delete cart[id];
+  else cart[id] = { product, qty: newQty };
+  document.getElementById(`qty-${id}`).textContent = newQty;
+}
+
+function backToShops() {
+  document.getElementById('catalogueStep').classList.add('hidden');
+  document.getElementById('shopStep').classList.remove('hidden');
+  setStep(1);
+}
+
+function goToCart() {
+  if (Object.keys(cart).length === 0) {
+    showToast('Add at least one item to your cart.', '', 'error');
+    return;
+  }
+  renderCart();
+  document.getElementById('catalogueStep').classList.add('hidden');
+  document.getElementById('cartStep').classList.remove('hidden');
+  setStep(3);
+}
+
+function renderCart() {
+  const items = Object.values(cart);
+  const total = items.reduce((s, c) => s + c.product.price * c.qty, 0);
+  document.getElementById('cartList').innerHTML = items.map(c => `
+    <li class="cart-item">
+      <span>${c.product.name} × ${c.qty}</span>
+      <span style="color:var(--accent2); font-weight:600">₦${(c.product.price * c.qty).toLocaleString()}</span>
+    </li>
+  `).join('');
+  document.getElementById('cartTotal').textContent = `Total: ₦${total.toLocaleString()}`;
+}
+
+function backToCatalogue() {
+  document.getElementById('cartStep').classList.add('hidden');
+  document.getElementById('catalogueStep').classList.remove('hidden');
+  setStep(2);
+}
+
+// Show cart when any item is in cart (after a short moment)
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('qty-btn') && Object.keys(cart).length > 0) {
+    // Show a small "View Cart" button
+    let viewBtn = document.getElementById('viewCartBtn');
+    if (!viewBtn) {
+      viewBtn = document.createElement('button');
+      viewBtn.id = 'viewCartBtn';
+      viewBtn.className = 'btn btn-primary';
+      viewBtn.style.marginTop = '20px';
+      viewBtn.onclick = goToCart;
+      document.getElementById('catalogueGrid').after(viewBtn);
+    }
+    const count = Object.values(cart).reduce((s, c) => s + c.qty, 0);
+    viewBtn.textContent = `🛒 View Cart (${count} items) →`;
+  }
+});
+
+// ─── Checkout ─────────────────────────────────────────
+document.getElementById('deliveryType').addEventListener('change', function() {
+  document.getElementById('locationRow').classList.toggle('hidden', this.value !== 'delivery');
+});
+
+async function submitOrder() {
+  const name  = document.getElementById('custName').value.trim();
+  const phone = document.getElementById('custPhone').value.trim();
+  if (!name || !phone) { showToast('Please fill in your name and phone number.', '', 'error'); return; }
+
+  const itemsPayload = Object.values(cart).map(c => ({
+    productId: c.product.id,
+    name: c.product.name,
+    price: c.product.price,
+    qty: c.qty,
+    subtotal: c.product.price * c.qty,
+  }));
+
+  const payload = {
+    customerName: name,
+    phone,
+    shopId: selectedShop.id,
+    items: itemsPayload,
+    deliveryType: document.getElementById('deliveryType').value,
+    location: document.getElementById('location').value.trim() || undefined,
+    notes: document.getElementById('notes').value.trim() || undefined,
+  };
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Submitting…';
+
+  try {
+    const res = await fetch(`${BASE}/api/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      showToast('🎉 Order placed successfully! Your Order ID:', data.orderId, 'success');
+      cart = {};
+      setTimeout(() => { window.location = `track.html?id=${data.orderId}`; }, 3000);
+    } else {
+      showToast(data.error || 'Order failed. Please try again.', data.existingOrderId || '', 'error');
+    }
+  } catch {
+    showToast('Network error. Please try again.', '', 'error');
+  }
+
+  btn.disabled = false; btn.textContent = 'Submit Order →';
+}
+
+function showToast(msg, orderId, type) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('toastOrderId').textContent = orderId;
+  toast.className = `toast ${type}`;
+  toast.style.display = 'block';
+  setTimeout(() => { toast.style.display = 'none'; }, 5000);
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 3; i++) {
+    const el = document.getElementById(`step${i}`);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+
+loadShops();
+</script>
+</body>
+</html>
