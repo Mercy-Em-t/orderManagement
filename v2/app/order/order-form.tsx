@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useTransition } from 'react';
-import { createOrder, OrderItem } from '@/app/actions/orders';
+import { createOrder } from '@/app/actions/orders';
+import { OrderItem } from '@/lib/schemas';
 
 type Shop = {
   id: string;

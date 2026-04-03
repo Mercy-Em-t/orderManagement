@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const orderItemSchema = z.object({
-  productId: z.string().uuid().optional(),
+  productId: z.string().uuid("Invalid Product ID"),
   name: z.string().min(1, "Item name is required"),
   price: z.number().positive("Price must be positive"),
   qty: z.number().int().positive("Quantity must be at least 1"),
@@ -37,6 +37,7 @@ export const apiKeySchema = z.object({
   expiresAt: z.string().datetime().optional()
 });
 
+export type OrderItem = z.infer<typeof orderItemSchema>;
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateStatusInput = z.infer<typeof updateStatusSchema>;
 export type ShopDecisionInput = z.infer<typeof shopDecisionSchema>;

@@ -4,6 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { generateOrderId } from '@/utils/order-id';
 import { revalidatePath } from 'next/cache';
 import { createOrderSchema, updateStatusSchema, shopDecisionSchema } from '@/lib/schemas';
+import { pushOrderToShop } from '@/lib/webhook-service';
+import { sendInteractiveShopMessage } from '@/lib/whatsapp-service';
 
 const STATUS_FLOW: Record<string, string[]> = {
   pending:    ['accepted', 'rejected', 'cancelled'],
@@ -16,14 +18,37 @@ const STATUS_FLOW: Record<string, string[]> = {
 };
 
 export async function createOrder(input: any) {
-  // 1. Validate Input
+  // 1. Validate Structure with Zod
   const validated = createOrderSchema.safeParse(input);
   if (!validated.success) {
     throw new Error(`Validation Error: ${validated.error.errors.map(e => e.message).join(', ')}`);
   }
 
-  const { customerName, phone, shopId, items, deliveryType, location, notes } = validated.data;
-  const total = items.reduce((sum: number, i: any) => sum + i.subtotal, 0);
+  const { customerName, phone, shopId, items: inputItems, deliveryType, location, notes } = validated.data;
+
+  // 🛡️ ZERO-TRUST PROTECTION: Fetch official prices from DB to prevent tampering
+  const productIds = inputItems.map(item => item.productId);
+  const dbProducts = await prisma.product.findMany({
+    where: { id: { in: productIds } }
+  });
+
+  if (dbProducts.length !== productIds.length) {
+    throw new Error("One or more Product IDs in the cart are invalid.");
+  }
+
+  // 🛡️ RE-CALCULATE: Use DB prices, not frontend prices
+  const verifiedItems = inputItems.map(item => {
+    const product = dbProducts.find((p: any) => p.id === item.productId)!;
+    return {
+      productId: item.productId,
+      name: product.name,
+      price: product.price, // Use DB price
+      qty: item.qty,
+      subtotal: product.price * item.qty
+    };
+  });
+
+  const total = verifiedItems.reduce((sum: number, i: any) => sum + i.subtotal, 0);
 
   // 2. Transact: Upsert Customer + Create Order + Log
   const order = await prisma.$transaction(async (tx: any) => {
@@ -38,7 +63,7 @@ export async function createOrder(input: any) {
         orderId: generateOrderId(),
         shopId,
         customerId: customer.id,
-        items: items as any,
+        items: verifiedItems as any,
         total,
         deliveryType,
         location,
@@ -47,7 +72,7 @@ export async function createOrder(input: any) {
           create: {
             status: 'pending',
             actor: 'system',
-            notes: 'Order placed via portal/API'
+            notes: 'Order placed and verified by server'
           }
         }
       }
@@ -58,11 +83,31 @@ export async function createOrder(input: any) {
 
   revalidatePath('/admin');
   revalidatePath('/shop');
+
+  // 🛡️ SYNC: Push to external shop system (Async, non-blocking)
+  const shop = await prisma.shop.findUnique({ where: { id: shopId } });
+  
+  if (shop) {
+    // Include customer relationship for the filter
+    const orderWithCustomer = await prisma.order.findUnique({
+      where: { id: order.id },
+      include: { customer: true }
+    });
+
+    if (orderWithCustomer) {
+      if ((shop as any).webhookUrl) {
+        pushOrderToShop(orderWithCustomer, shop);
+      }
+      
+      // 📱 WHATSAPP INTEGRATION: Send Interactive Message
+      sendInteractiveShopMessage(orderWithCustomer, shop.contact).catch(console.error);
+    }
+  }
+
   return order;
 }
 
 export async function updateOrderStatus(orderId: string, newStatus: string, actor: string, notes?: string) {
-  // 1. Validate Input
   const validated = updateStatusSchema.safeParse({ orderId, newStatus, actor, notes });
   if (!validated.success) {
     throw new Error(`Validation Error: ${validated.error.errors.map(e => e.message).join(', ')}`);
@@ -100,7 +145,6 @@ export async function updateOrderStatus(orderId: string, newStatus: string, acto
 }
 
 export async function shopDecision(orderId: string, decision: 'accepted' | 'rejected' | 'modified') {
-  // 1. Validate Input
   const validated = shopDecisionSchema.safeParse({ orderId, decision });
   if (!validated.success) {
     throw new Error(`Validation Error: ${validated.error.errors.map(e => e.message).join(', ')}`);

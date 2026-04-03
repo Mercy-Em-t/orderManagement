@@ -1,5 +1,6 @@
 import { getOrders, getShops } from '@/app/actions/queries';
 import ShopOrderList from '@/app/shop/shop-order-list';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export default async function ShopPanel() {
   
   return (
     <div className="space-y-10">
+      <AutoRefresh intervalMs={5000} />
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-gradient">Shop Fulfillment Center</h2>

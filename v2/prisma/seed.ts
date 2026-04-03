@@ -1,64 +1,129 @@
+/**
+ * Prisma Seed Script — Production Bootstrap
+ * ---------------------------------------------------------------------------
+ * Run with: npx prisma db seed
+ *
+ * Creates:
+ *   - Demo shops and products (upserted — safe to run multiple times)
+ *   - 1 Admin API Key  (role: admin)
+ *   - 1 External API Key (role: external)
+ *
+ * IMPORTANT: Copy the printed plaintext keys immediately.
+ *            They are hashed before storage and cannot be recovered.
+ */
+
 // @ts-ignore
 import { PrismaClient } from '@prisma/client';
+import crypto from 'crypto';
 
 const prisma = new PrismaClient();
 
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function generateApiKey(): string {
+  return `sk_${crypto.randomBytes(24).toString('hex')}`;
+}
+
+function hashApiKey(key: string): string {
+  return crypto.createHash('sha256').update(key).digest('hex');
+}
+
+// ── Shop Data ────────────────────────────────────────────────────────────────
+
 const SHOPS_DATA = [
   {
+    id: 'shop-seed-001',
     name: 'FreshBite Kitchen',
     category: 'Food',
-    contact: '+1-555-0101',
+    contact: '+254700000101',
     products: [
-      { name: 'Jollof Rice', price: 1500 },
-      { name: 'Grilled Chicken', price: 2000 },
-      { name: 'Fried Plantains', price: 800 },
+      { id: 'prod-seed-001', name: 'Jollof Rice', price: 1500 },
+      { id: 'prod-seed-002', name: 'Grilled Chicken', price: 2000 },
+      { id: 'prod-seed-003', name: 'Fried Plantains', price: 800 },
     ],
   },
   {
+    id: 'shop-seed-002',
     name: 'QuickMart Groceries',
     category: 'Groceries',
-    contact: '+1-555-0202',
+    contact: '+254700000202',
     products: [
-      { name: 'Rice (5kg)', price: 3500 },
-      { name: 'Tomato Paste (can)', price: 500 },
-      { name: 'Palm Oil (1L)', price: 1200 },
+      { id: 'prod-seed-004', name: 'Rice (5kg)', price: 3500 },
+      { id: 'prod-seed-005', name: 'Tomato Paste (can)', price: 500 },
+      { id: 'prod-seed-006', name: 'Palm Oil (1L)', price: 1200 },
     ],
   },
   {
+    id: 'shop-seed-003',
     name: 'StyleHub Apparel',
     category: 'Fashion',
-    contact: '+1-555-0303',
+    contact: '+254700000303',
     products: [
-      { name: 'Cotton T-Shirt', price: 4500 },
-      { name: 'Jogger Pants', price: 6500 },
-      { name: 'Sneakers (size 42)', price: 18000 },
+      { id: 'prod-seed-007', name: 'Cotton T-Shirt', price: 4500 },
+      { id: 'prod-seed-008', name: 'Jogger Pants', price: 6500 },
+      { id: 'prod-seed-009', name: 'Sneakers (size 42)', price: 18000 },
     ],
   },
 ];
 
-async function main() {
-  console.log('🌱 Seeding database...');
+// ── Main ─────────────────────────────────────────────────────────────────────
 
+async function main() {
+  console.log('\n🌱  Starting production seed...\n');
+
+  // ── Shops & Products ──────────────────────────────────────────────────────
   for (const shop of SHOPS_DATA) {
-    const createdShop = await prisma.shop.create({
-      data: {
-        name: shop.name,
-        category: shop.category,
-        contact: shop.contact,
-        products: {
-          create: shop.products as any,
-        },
-      },
+    const { products, ...shopData } = shop;
+
+    const createdShop = await prisma.shop.upsert({
+      where: { id: shopData.id },
+      update: { name: shopData.name, category: shopData.category, contact: shopData.contact },
+      create: shopData,
     });
-    console.log(`✅ Created shop: ${createdShop.name}`);
+
+    for (const product of products) {
+      await prisma.product.upsert({
+        where: { id: product.id },
+        update: { name: product.name, price: product.price },
+        create: { ...product, shopId: createdShop.id },
+      });
+    }
+
+    console.log(`✅  Shop: ${createdShop.name} (${products.length} products)`);
   }
 
-  console.log('✨ Seeding finished.');
+  // ── API Keys ──────────────────────────────────────────────────────────────
+  const adminPlain = generateApiKey();
+  const externalPlain = generateApiKey();
+  const adminHash = hashApiKey(adminPlain);
+  const externalHash = hashApiKey(externalPlain);
+
+  await prisma.apiKey.upsert({
+    where: { key: adminHash },
+    update: {},
+    create: { key: adminHash, name: 'System Admin Key', role: 'admin', active: true },
+  });
+
+  await prisma.apiKey.upsert({
+    where: { key: externalHash },
+    update: {},
+    create: { key: externalHash, name: 'External Integration Key', role: 'external', active: true },
+  });
+
+  console.log('\n════════════════════════════════════════════════════');
+  console.log('🔑  GENERATED API KEYS — SAVE THESE NOW');
+  console.log('════════════════════════════════════════════════════');
+  console.log(`Admin Key (role: admin):\n  ${adminPlain}\n`);
+  console.log(`External Key (role: external):\n  ${externalPlain}\n`);
+  console.log('Keys are SHA-256 hashed in DB and cannot be recovered.');
+  console.log('════════════════════════════════════════════════════\n');
+
+  console.log('🎉  Seed complete.\n');
 }
 
 main()
   .catch((e) => {
-    console.error(e);
+    console.error('❌  Seed failed:', e);
     process.exit(1);
   })
   .finally(async () => {

@@ -8,7 +8,7 @@ import { generateApiKey, hashApiKey } from '../lib/auth';
 
 async function createKey(name: string, role: string) {
   const rawKey = generateApiKey();
-  const hashedKey = hashApiKey(rawKey);
+  const hashedKey = await hashApiKey(rawKey);
 
   const apiKey = await prisma.apiKey.create({
     data: {

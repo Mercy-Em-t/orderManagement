@@ -1,5 +1,6 @@
 import { getOrders, getShops } from '@/app/actions/queries';
 import { updateOrderStatus } from '@/app/actions/orders';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-8">
+      <AutoRefresh intervalMs={5000} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>

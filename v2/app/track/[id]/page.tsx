@@ -1,10 +1,12 @@
 import { getOrderByReadableId } from '@/app/actions/queries';
 import { notFound } from 'next/navigation';
+import { AutoRefresh } from '@/app/components/auto-refresh';
 
 export const dynamic = 'force-dynamic';
 
-export default async function TrackOrderPage({ params }: { params: { id: string } }) {
-  const order = await getOrderByReadableId(params.id);
+export default async function TrackOrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const order = await getOrderByReadableId(id);
 
   if (!order) {
     notFound();
@@ -22,6 +24,7 @@ export default async function TrackOrderPage({ params }: { params: { id: string 
 
   return (
     <div className="max-w-3xl mx-auto space-y-12 py-10 animate-in fade-in duration-700">
+      <AutoRefresh intervalMs={6000} />
       <div className="text-center space-y-4">
         <span className="badge bg-accent/20 text-accent border-accent/20 mb-2">Order Tracking</span>
         <h2 className="text-4xl font-black tracking-tighter">Status for <span className="text-accent font-mono">{order.orderId}</span></h2>
