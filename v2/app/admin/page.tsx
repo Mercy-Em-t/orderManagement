@@ -1,12 +1,15 @@
-import { getOrders, getShops } from '@/app/actions/queries';
+import { getOrders, getShops, getWallet } from '@/app/actions/queries';
 import { updateOrderStatus } from '@/app/actions/orders';
 import { AutoRefresh } from '@/app/components/auto-refresh';
+import AgentStream from './agent-stream';
+import WalletHUD from './wallet-hud';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboard() {
   const orders = (await getOrders()) || [];
   const shops = (await getShops()) || [];
+  const wallet = (await getWallet()) || { balance: 0, creditLimit: 0, outstandingLoan: 0, hasActiveLoan: false };
 
   const totalOrders = orders.length;
   const completedOrders = orders.filter((o: any) => o.status === 'completed').length;
@@ -16,6 +19,9 @@ export default async function AdminDashboard() {
   return (
     <div className="space-y-8">
       <AutoRefresh intervalMs={5000} />
+      
+      {/* WALLET HUD: Consumption & Credit Control */}
+      <WalletHUD wallet={wallet} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -128,12 +134,14 @@ export default async function AdminDashboard() {
             </div>
           </div>
 
-          <div className="glass-card bg-linear-to-br from-accent/10 to-transparent border-accent/20">
+            <div className="glass-card bg-linear-to-br from-accent/10 to-transparent border-accent/20">
             <h3 className="font-bold mb-2">Production Tip</h3>
             <p className="text-xs text-muted leading-relaxed">
               Use the redundant secondary entries (webhooks) to check for missing orders. All mismatches will be flagged here in real-time.
             </p>
           </div>
+
+          <AgentStream />
         </div>
       </div>
     </div>

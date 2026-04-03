@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const order = await createOrder(body);
+    const order = await createOrder(body, validKey.systemId);
 
     return NextResponse.json(
       {

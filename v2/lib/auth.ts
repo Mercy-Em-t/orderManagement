@@ -31,6 +31,7 @@ export async function validateApiKey(key: string) {
     id: apiKeyRecord.id,
     name: apiKeyRecord.name,
     role: apiKeyRecord.role,
+    systemId: apiKeyRecord.systemId,
   };
 }
 

@@ -10,8 +10,67 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ------------------------------------------------------
+// META-SAAS ARCHITECTURE (LOGICAL MULTI-TENANCY)
+// ------------------------------------------------------
+
+model System {
+  id        String   @id @default(uuid())
+  name      String   // e.g., "KFC Operations", "Sandbox Delivery"
+  domain    String?  @unique // e.g., "kfc.multishop.com"
+  active    Boolean  @default(true)
+  
+  // Relations
+  shops     Shop[]
+  customers Customer[]
+  orders    Order[]
+  apiKeys   ApiKey[]
+  webhooks  WebhookEntry[]
+  wallet    Wallet?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ------------------------------------------------------
+// TOKEN ECONOMY (OKOA SYSTEM)
+// ------------------------------------------------------
+
+model Wallet {
+  id               String   @id @default(uuid())
+  systemId         String   @unique
+  system           System   @relation(fields: [systemId], references: [id], onDelete: Cascade)
+  
+  balance          Int      @default(10)  // Initial free tokens for new systems
+  creditLimit      Int      @default(20)  // Max tokens they can borrow
+  outstandingLoan  Int      @default(0)   // Total borrowed amount
+  loanServiceFee   Int      @default(2)   // Fixed charge per loan issued
+  
+  hasActiveLoan    Boolean  @default(false)
+  
+  transactions     TokenTransaction[]
+  createdAt        DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TokenTransaction {
+  id        String   @id @default(uuid())
+  walletId  String
+  wallet    Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  
+  type      String   // USAGE, TOPUP, LOAN_ISSUE, LOAN_REPAY, FEE
+  amount    Int
+  notes     String?
+  createdAt DateTime @default(now())
+}
+
+// ------------------------------------------------------
+
 model Shop {
   id        String    @id @default(uuid())
+  systemId  String
+  system    System    @relation(fields: [systemId], references: [id], onDelete: Cascade)
+  
   name      String
   category  String
   contact   String?
@@ -19,6 +78,8 @@ model Shop {
   orders    Order[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([systemId])
 }
 
 model Product {
@@ -26,27 +87,42 @@ model Product {
   name      String
   price     Float
   shopId    String
-  shop      Shop     @relation(fields: [shopId], references: [id])
+  shop      Shop     @relation(fields: [shopId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([shopId])
 }
 
 model Customer {
   id        String   @id @default(uuid())
+  systemId  String
+  system    System    @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
   name      String
-  phone     String   @unique
+  phone     String   
   orders    Order[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  // A phone number should only be unique relative to the specific Tenant System
+  @@unique([systemId, phone])
+  @@index([systemId])
 }
 
 model Order {
   id                 String      @id @default(uuid())
-  orderId            String      @unique // e.g., ORD-123456
+  orderId            String      @unique // Globally unique random string (e.g., ORD-123456)
+  
+  systemId           String
+  system             System      @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
   shopId             String
   shop               Shop        @relation(fields: [shopId], references: [id])
+  
   customerId         String
   customer           Customer    @relation(fields: [customerId], references: [id])
+  
   items              Json        // Array of {productId, name, price, qty, subtotal}
   status             String      @default("pending") // pending, accepted, preparing, ready, completed, rejected, cancelled
   paymentStatus      String      @default("unpaid")  // unpaid, paid, failed, refunded
@@ -61,6 +137,7 @@ model Order {
   createdAt          DateTime    @default(now())
   updatedAt          DateTime    @updatedAt
 
+  @@index([systemId])
   @@index([orderId])
   @@index([shopId])
   @@index([customerId])
@@ -80,6 +157,9 @@ model StatusLog {
 
 model WebhookEntry {
   id                 String   @id @default(uuid())
+  systemId           String
+  system             System   @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
   source             String   @default("webhook")
   primaryOrderId     String?
   customerName       String
@@ -91,10 +171,15 @@ model WebhookEntry {
   notes              String?
   verificationResult Json?
   receivedAt         DateTime @default(now())
+
+  @@index([systemId])
 }
 
 model ApiKey {
   id        String   @id @default(uuid())
+  systemId  String
+  system    System   @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
   key       String   @unique // Hashed key
   name      String   // Identifier for the system/user
   role      String   @default("external") // admin, shop, external
@@ -103,5 +188,6 @@ model ApiKey {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([systemId])
   @@index([key])
 }

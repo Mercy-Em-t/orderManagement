@@ -71,14 +71,27 @@ const SHOPS_DATA = [
 async function main() {
   console.log('\n🌱  Starting production seed...\n');
 
+  // ── Systems & Tenants ───────────────────────────────────────────────────────
+  const defaultSystem = await prisma.system.upsert({
+    where: { domain: 'demo.multishop-os.com' },
+    update: { name: 'Demo SaaS Instance' },
+    create: {
+      id: 'system-seed-001',
+      name: 'Demo SaaS Instance',
+      domain: 'demo.multishop-os.com',
+      active: true,
+    },
+  });
+  console.log(`✅  System: ${defaultSystem.name} generated.`);
+
   // ── Shops & Products ──────────────────────────────────────────────────────
   for (const shop of SHOPS_DATA) {
     const { products, ...shopData } = shop;
 
     const createdShop = await prisma.shop.upsert({
       where: { id: shopData.id },
-      update: { name: shopData.name, category: shopData.category, contact: shopData.contact },
-      create: shopData,
+      update: { name: shopData.name, category: shopData.category, contact: shopData.contact, systemId: defaultSystem.id },
+      create: { ...shopData, systemId: defaultSystem.id },
     });
 
     for (const product of products) {
@@ -100,14 +113,14 @@ async function main() {
 
   await prisma.apiKey.upsert({
     where: { key: adminHash },
-    update: {},
-    create: { key: adminHash, name: 'System Admin Key', role: 'admin', active: true },
+    update: { systemId: defaultSystem.id },
+    create: { key: adminHash, name: 'System Admin Key', role: 'admin', active: true, systemId: defaultSystem.id },
   });
 
   await prisma.apiKey.upsert({
     where: { key: externalHash },
-    update: {},
-    create: { key: externalHash, name: 'External Integration Key', role: 'external', active: true },
+    update: { systemId: defaultSystem.id },
+    create: { key: externalHash, name: 'External Integration Key', role: 'external', active: true, systemId: defaultSystem.id },
   });
 
   console.log('\n════════════════════════════════════════════════════');

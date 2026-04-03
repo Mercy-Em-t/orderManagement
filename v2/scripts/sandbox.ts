@@ -113,6 +113,7 @@ function generateOrderId(): string {
 
 // ── IDs for cleanup ───────────────────────────────────────────────────────────
 const SB = {
+  SYSTEM_ID:   'sandbox-system-001',
   SHOP_ID:     'sandbox-shop-001',
   PROD_1_ID:   'sandbox-prod-001',
   PROD_2_ID:   'sandbox-prod-002',
@@ -145,7 +146,20 @@ async function phase_healthCheck() {
 //  PHASE 2 — SEED SANDBOX DATA
 // ─────────────────────────────────────────────────────────────────────────────
 async function phase_seed() {
-  step('Seed: Shop + Products + API Key');
+  step('Seed: SaaS System + Shop + Products + API Key');
+
+  // System
+  const system = await prisma.system.upsert({
+    where: { id: SB.SYSTEM_ID },
+    update: {},
+    create: {
+      id: SB.SYSTEM_ID,
+      name: 'Sandbox SaaS Platform',
+      domain: 'sandbox.multishop-os.com',
+      active: true,
+    },
+  });
+  ok(`SaaS System: ${system.name}`);
 
   // Shop
   const shop = await prisma.shop.upsert({
@@ -153,6 +167,7 @@ async function phase_seed() {
     update: {},
     create: {
       id: SB.SHOP_ID,
+      systemId: SB.SYSTEM_ID,
       name: '🏪 Sandbox Kitchen',
       category: 'Food',
       contact: '+254700SANDBOX',
@@ -180,7 +195,7 @@ async function phase_seed() {
   await prisma.apiKey.upsert({
     where: { key: SB.apiKeyHash },
     update: {},
-    create: { key: SB.apiKeyHash, name: 'Sandbox Test Key', role: 'external', active: true },
+    create: { key: SB.apiKeyHash, name: 'Sandbox Test Key', role: 'external', active: true, systemId: SB.SYSTEM_ID },
   });
   divider();
   kv('API Key (plaintext)', SB.apiKeyPlain);
@@ -248,9 +263,9 @@ async function phase_createOrder() {
 
   // Upsert customer
   const customer = await prisma.customer.upsert({
-    where:  { phone: SB.CUSTOMER_PHONE },
+    where:  { systemId_phone: { systemId: SB.SYSTEM_ID, phone: SB.CUSTOMER_PHONE } },
     update: { name: 'Alice Sandbox' },
-    create: { name: 'Alice Sandbox', phone: SB.CUSTOMER_PHONE },
+    create: { name: 'Alice Sandbox', phone: SB.CUSTOMER_PHONE, systemId: SB.SYSTEM_ID },
   });
   SB.customerId = customer.id;
 
@@ -259,6 +274,7 @@ async function phase_createOrder() {
     const newOrder = await tx.order.create({
       data: {
         orderId:      generateOrderId(),
+        systemId:     SB.SYSTEM_ID,
         shopId:       SB.SHOP_ID,
         customerId:   customer.id,
         items:        verifiedItems,
@@ -471,24 +487,9 @@ async function phase_cleanup() {
   step('Cleanup: Removing all sandbox data');
 
   try {
-    // Delete order logs first (FK cascade)
-    if (SB.orderUuid) {
-      await prisma.statusLog.deleteMany({ where: { orderId: SB.orderUuid } });
-      await prisma.order.delete({ where: { id: SB.orderUuid } });
-      ok('Deleted sandbox order + logs');
-    }
-    if (SB.customerId) {
-      await prisma.customer.delete({ where: { id: SB.customerId } });
-      ok('Deleted sandbox customer');
-    }
-    await prisma.product.deleteMany({ where: { id: { in: [SB.PROD_1_ID, SB.PROD_2_ID] } } });
-    ok('Deleted sandbox products');
-
-    await prisma.apiKey.deleteMany({ where: { key: SB.apiKeyHash } });
-    ok('Deleted sandbox API key');
-
-    await prisma.shop.delete({ where: { id: SB.SHOP_ID } });
-    ok('Deleted sandbox shop');
+    // Because of schema cascade deletes, deleting the System deletes the Shop, Products, Customer, Orders, and API Keys!
+    await prisma.system.delete({ where: { id: SB.SYSTEM_ID } });
+    ok('Deleted Sandbox SaaS System & all cascaded data');
   } catch (e: any) {
     warn(`Cleanup warning: ${e.message}`);
   }

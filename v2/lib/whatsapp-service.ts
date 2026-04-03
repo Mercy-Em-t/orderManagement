@@ -30,3 +30,18 @@ export async function sendInteractiveShopMessage(order: any, shopContact: string
   console.log(`  [REJECT ORDER] -> payload: reject_${order.id}`);
   console.log(`======================================================\n`);
 }
+
+export async function sendCustomerWhatsAppUpdate(order: any, message: string) {
+  if (!order.customer?.phone) return;
+
+  await new Promise((resolve) => setTimeout(resolve, 300)); // Network simulation
+
+  console.log(`\n======================================================`);
+  console.log(`🤖  AGENT COMMUNICATION -> CUSTOMER  🤖`);
+  console.log(`To: ${order.customer.phone} (${order.customer.name})`);
+  console.log(`Order: ${order.orderId}`);
+  console.log(`------------------------------------------------------`);
+  console.log(`📝 "${message}"`);
+  console.log(`Tracker: http://localhost:3000/track/${order.orderId}`);
+  console.log(`======================================================\n`);
+}

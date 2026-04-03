@@ -1,17 +1,14 @@
 import { z } from 'zod';
 
 export const orderItemSchema = z.object({
-  productId: z.string().uuid("Invalid Product ID"),
-  name: z.string().min(1, "Item name is required"),
-  price: z.number().positive("Price must be positive"),
+  productId: z.string().min(1, "Invalid Product ID"),
   qty: z.number().int().positive("Quantity must be at least 1"),
-  subtotal: z.number().positive()
 });
 
 export const createOrderSchema = z.object({
   customerName: z.string().min(2, "Customer name too short"),
   phone: z.string().min(10, "Invalid phone number"),
-  shopId: z.string().uuid("Invalid Shop ID"),
+  shopId: z.string().min(1, "Invalid Shop ID"),
   items: z.array(orderItemSchema).min(1, "Order must have at least one item"),
   deliveryType: z.enum(['pickup', 'delivery']),
   location: z.string().optional(),
