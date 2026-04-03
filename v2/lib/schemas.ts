@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const orderItemSchema = z.object({
   productId: z.string().min(1, "Invalid Product ID"),
   qty: z.number().int().positive("Quantity must be at least 1"),
+  name: z.string().optional(),
+  price: z.number().optional(),
+  subtotal: z.number().optional(),
 });
 
 export const createOrderSchema = z.object({

@@ -29,7 +29,7 @@ export default function OrderForm({ shops }: { shops: Shop[] }) {
     setCart(prev => {
       const existing = prev.find(i => i.productId === product.id);
       if (existing) {
-        return prev.map(i => i.productId === product.id ? { ...i, qty: i.qty + 1, subtotal: (i.qty + 1) * i.price } : i);
+        return prev.map(i => i.productId === product.id ? { ...i, qty: i.qty + 1, subtotal: (i.qty + 1) * i.price! } : i);
       }
       return [...prev, { productId: product.id, name: product.name, price: product.price, qty: 1, subtotal: product.price }];
     });
@@ -39,7 +39,7 @@ export default function OrderForm({ shops }: { shops: Shop[] }) {
     setCart(prev => prev.filter(i => i.productId !== productId));
   };
 
-  const total = cart.reduce((sum, i) => sum + i.subtotal, 0);
+  const total = cart.reduce((sum, i) => sum + i.subtotal!, 0);
 
   const handleSubmit = async () => {
     if (!selectedShop) return;
@@ -163,7 +163,7 @@ export default function OrderForm({ shops }: { shops: Shop[] }) {
                     <span>{item.name}</span>
                   </div>
                   <div className="flex flex-col items-end gap-1">
-                    <span className="font-mono text-muted">₦{item.subtotal.toLocaleString()}</span>
+                    <span className="font-mono text-muted">₦{item.subtotal!.toLocaleString()}</span>
                     <button onClick={() => removeFromCart(item.productId)} className="text-[9px] text-danger opacity-0 group-hover:opacity-100 transition-opacity uppercase font-bold">Remove</button>
                   </div>
                 </div>
